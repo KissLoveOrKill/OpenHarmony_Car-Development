@@ -1,0 +1,20 @@
+static_library("demo_wifi_sta") {
+    sources = [
+        "demo_wifi_sta.c",
+        "ssd1306/ssd1306.c",
+        "ssd1306/ssd1306_fonts.c"
+    ]
+
+    include_dirs = [
+        "//utils/native/lite/include",
+        "//kernel/liteos_m/kal/cmsis",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+        "./ssd1306",
+        #HAL接口中的Wi-Fi接口
+        "//foundation/communication/wifi_lite/interfaces/wifiservice",
+
+        #海思SDK接口中的lwIP TCP/IP协议栈
+        "//device/hisilicon/hispark_pegasus/sdk_liteos/third_party/lwip_sack/include",
+        "//device/soc/hisilicon/hi3861v100/hi3861_adapter/kal",
+    ]
+}

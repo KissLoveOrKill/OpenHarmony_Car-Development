@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) 2020 HiSilicon (Shanghai) Technologies CO., LIMITED.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef __MQTT_TEST_H__
+#define __MQTT_TEST_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// 声明全局变量
+extern int wifi_speed;
+extern int wifi_status;  // 0=直行, 1=后退，2=左转, 3=右转, 4=停止
+
+// 声明函数
+void mqtt_test(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // __MQTT_TEST_H__
+
+

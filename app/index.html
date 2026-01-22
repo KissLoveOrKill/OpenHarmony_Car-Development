@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>小车遥控面板 - MQTT版</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2980b9;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --purple: #9b59b6;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 2.2rem;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        
+        .card h3 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .mqtt-section .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .mqtt-section label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .mqtt-section input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .mqtt-section input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .status {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .status-connected {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+        
+        .status-connecting {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-error {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent);
+        }
+        
+        .panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+        
+        .control-pad {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .control-btn {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: var(--light);
+            color: var(--dark);
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .up {
+            grid-column: 2;
+            grid-row: 1;
+            background: var(--primary);
+            color: white;
+        }
+        
+        .left {
+            grid-column: 1;
+            grid-row: 2;
+            background: var(--primary);
+            color: white;
+        }
+        
+        .stop {
+            grid-column: 2;
+            grid-row: 2;
+            background: var(--accent);
+            color: white;
+        }
+        
+        .right {
+            grid-column: 3;
+            grid-row: 2;
+            background: var(--primary);
+            color: white;
+        }
+        
+        .down {
+            grid-column: 2;
+            grid-row: 3;
+            background: var(--primary);
+            color: white;
+        }
+        
+        .speed-control {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .speed-control label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .speed-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #ddd;
+            outline: none;
+            margin-bottom: 15px;
+        }
+        
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .speed-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--secondary);
+        }
+        
+        .speed-value {
+            display: inline-block;
+            width: 50px;
+            padding: 8px;
+            background: var(--light);
+            border-radius: 6px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+        
+        .log {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            height: 250px;
+            width: 100%;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .log p {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f5f5f5;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .log .timestamp {
+            color: var(--gray);
+            margin-right: 10px;
+        }
+        
+        .log .status {
+            color: var(--success);
+        }
+        
+        .log .action {
+            color: var(--purple);
+        }
+        
+        .log .speed {
+            color: var(--warning);
+        }
+        
+        .log .error {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <h2>小车遥控面板 - MQTT版</h2>
+    
+    <div class="container">
+        <!-- 左侧：MQTT设置和日志 -->
+        <div>
+            <div class="card mqtt-section">
+                <h3>MQTT连接设置</h3>
+                <div class="form-group">
+                    <label for="proxy-host">代理服务器</label>
+                    <input type="text" id="proxy-host" placeholder="Node.js代理地址" value="http://localhost:3000">
+                </div>
+                <div class="form-group">
+                    <label for="mqtt-username">MQTT用户名</label>
+                    <input type="text" id="mqtt-username" placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label for="mqtt-password">MQTT密码</label>
+                    <input type="password" id="mqtt-password" placeholder="liu060423">
+                </div>
+                <div class="form-group">
+                    <label for="speed-topic">速度主题</label>
+                    <input type="text" id="speed-topic" placeholder="控制速度的主题" value="speed_control">
+                </div>
+                <div class="form-group">
+                    <label for="action-topic">动作主题</label>
+                    <input type="text" id="action-topic" placeholder="控制动作的主题" value="action">
+                </div>
+                <div class="form-group">
+                    <label for="condition-topic">状态主题</label>
+                    <input type="text" id="condition-topic" placeholder="接收状态的主题" value="condition">
+                </div>
+                <button class="btn btn-primary" onclick="connectMQTT()">连接</button>
+                <div class="status status-error" id="connection-status">未连接</div>
+            </div>
+            
+            <div class="card">
+                <h3>消息日志</h3>
+                <div class="log" id="message-log">
+                    <p><span class="timestamp">${time}</span> 等待连接...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧：控制面板 -->
+        <div class="card">
+            <h3>遥控控制</h3>
+            <div class="panel">
+                <div class="control-pad">
+                    <!-- 前进：发送 'w' -->
+                    <button class="btn control-btn up" onclick="sendAction('w')">前进</button>
+                    
+                    <!-- 左转：发送 'a' -->
+                    <button class="btn control-btn left" onclick="sendAction('a')">左转</button>
+                    
+                    <!-- 停止：发送 'x' -->
+                    <button class="btn control-btn stop" onclick="sendAction('x')">停止</button>
+                    
+                    <!-- 右转：发送 'd' -->
+                    <button class="btn control-btn right" onclick="sendAction('d')">右转</button>
+                    
+                    <!-- 后退：发送 's' -->
+                    <button class="btn control-btn down" onclick="sendAction('s')">后退</button>
+                </div>
+                
+                <div class="speed-control">
+                    <label>
+                        速度调节:
+                        <input type="range" id="speed" class="speed-slider" min="10" max="100" value="60" oninput="updateSpeed(this.value)">
+                        <span class="speed-value" id="speedVal">60</span>
+                    </label>
+                    <button class="btn btn-primary" onclick="sendSpeed()">设置速度</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let speed = 60;
+        let connected = false;
+        let topics = {
+            speed: 'speed_control',
+            action: 'action',
+            condition: 'condition'
+        };
+        let proxyHost = 'http://localhost:3000';
+        
+        function updateSpeed(val) {
+            speed = val;
+            document.getElementById('speedVal').innerText = val;
+            logMessage(`<span class="speed">[速度]</span> 已设置为: ${val}`);
+        }
+        
+        function connectMQTT() {
+            proxyHost = document.getElementById('proxy-host').value;
+            const username = document.getElementById('mqtt-username').value;
+            const password = document.getElementById('mqtt-password').value;
+            
+            topics.speed = document.getElementById('speed-topic').value;
+            topics.action = document.getElementById('action-topic').value;
+            topics.condition = document.getElementById('condition-topic').value;
+            
+            const statusEl = document.getElementById('connection-status');
+            
+            if (!proxyHost || !username) {
+                logMessage(`<span class="error">[错误]</span> 请输入代理服务器地址和MQTT用户名`);
+                statusEl.innerText = '请填写必要信息';
+                statusEl.className = 'status status-error';
+                return;
+            }
+            
+            logMessage(`正在连接到代理服务器: ${proxyHost}`);
+            statusEl.innerText = '正在连接...';
+            statusEl.className = 'status status-connecting';
+            
+            // 订阅状态主题
+            fetch(`${proxyHost}/subscribe`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    topic: topics.condition,
+                    qos: 0
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                connected = true;
+                statusEl.innerText = `已连接 (代理: ${proxyHost})`;
+                statusEl.className = 'status status-connected';
+                logMessage(`<span class="status">[状态]</span> 连接成功，已订阅状态主题: ${topics.condition}`);
+                
+                // 建立SSE连接接收实时消息
+                setupEventSource();
+            })
+            .catch(error => {
+                connected = false;
+                statusEl.innerText = `连接失败: ${error.message}`;
+                statusEl.className = 'status status-error';
+                logMessage(`<span class="error">[错误]</span> 连接失败: ${error.message}`);
+            });
+        }
+        
+        function setupEventSource() {
+            const proxyHost = document.getElementById('proxy-host').value; 
+            const eventSource = new EventSource(`${proxyHost}/events`); 
+            
+            eventSource.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                logMessage(`<span class="status">[状态]</span> 主题: ${message.topic} | 内容: ${message.payload}`);
+            };
+            
+            eventSource.onerror = (error) => {
+                logMessage(`<span class="error">[错误]</span> SSE连接错误: ${error.message || '未知错误'}`);
+                connected = false;
+                document.getElementById('connection-status').innerText = '状态连接已断开';
+                document.getElementById('connection-status').className = 'status status-error';
+            };
+        }
+        
+        function sendSpeed() {
+            if (!connected) {
+                alert('请先连接MQTT服务器');
+                return;
+            }
+            
+            const speedValue = speed; 
+            fetch(`${proxyHost}/publish`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    topic: topics.speed,
+                    payload: speedValue.toString(),
+                    qos: 0
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                logMessage(`<span class="speed">[速度]</span> 设置为: ${speedValue}`);
+            })
+            .catch(error => {
+                logMessage(`<span class="error">[错误]</span> 速度发送失败: ${error}`);
+            });
+        }
+        
+        function sendAction(action) {
+            if (!connected) {
+                alert('请先连接MQTT服务器');
+                return;
+            }
+            
+            fetch(`${proxyHost}/publish`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    topic: topics.action,
+                    payload: action,
+                    qos: 0
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                logMessage(`<span class="action">[动作]</span> 发送: ${action}`);
+            })
+            .catch(error => {
+                logMessage(`<span class="error">[错误]</span> 动作发送失败: ${error}`);
+            });
+        }
+        
+        function logMessage(message) {
+            const logEl = document.getElementById('message-log');
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('p');
+            logEntry.innerHTML = `<span class="timestamp">${time}</span> ${message}`;
+            logEl.appendChild(logEntry);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+    </script>
+</body>
+</html>

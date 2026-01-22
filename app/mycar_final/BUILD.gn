@@ -1,0 +1,53 @@
+
+
+static_library("mycar_final") {
+    sources = [
+   # 主程序文件
+        "mycar_demo.c",
+        
+        # 机器人硬件驱动模块
+        "robot_hcsr04.c",      # 超声波传感器驱动
+        "robot_l9110s.c",      # 电机驱动
+        "robot_tcrt5000.c",    # 红外传感器驱动
+        
+        # SSD1306 OLED显示模块
+        "ssd1306_demo.c",      # OLED显示控制
+        "ssd1306/ssd1306.c",   # SSD1306驱动核心
+        "ssd1306/ssd1306_fonts.c",  # 字体数据
+        
+        # 按键处理模块
+        "adc_key.c",           # ADC按键驱动
+
+        # Wi-Fi模块
+        "mqtt_entry.c",         # Wi-Fi连接和数据处理
+        "mqtt_test.c",        # MQTT协议处理
+    ]
+
+    include_dirs = [
+        "//utils/native/lite/include",
+        "//kernel/liteos_m/kal/cmsis",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+                # HiSilicon平台相关
+        "//device/soc/hisilicon/hi3861v100/hi3861_adapter/hals/communication/wifi_lite/wifiservice",
+        "//foundation/communication/ipc/interfaces/innerkits/ipc_core/include",
+
+        "./ssd1306",
+        "//kernel/liteos_m/components/cmsis/2.0",
+        "//device/soc/hisilicon/hi3861v100/hi3861_adapter/kal",
+
+        "//vendor/hisi/hi3861/hi3861/third_party/lwip_sack/include",
+        "//foundation/communication/interfaces/kits/wifi_lite/wifiservice",
+        "//third_party/pahomqtt/MQTTPacket/src",
+        "//third_party/pahomqtt/MQTTClient-C/src",
+        "//third_party/pahomqtt/MQTTClient-C/src/liteOS",
+    ]
+    #表示需要a_myparty 软件包
+    deps = [
+        "//third_party/pahomqtt:pahomqtt_static",
+    ]
+}
+
+
+
+
+
